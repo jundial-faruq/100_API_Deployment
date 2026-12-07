@@ -1,3 +1,4 @@
+
 module.exports = (sequelize, DataTypes) => {
     const Komik = sequelize.define("Komik", {
         id: {
@@ -6,13 +7,13 @@ module.exports = (sequelize, DataTypes) => {
             primaryKey: true
         },
         title: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING
         },
         description: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING
         },
         author: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING
         }
     });
 
