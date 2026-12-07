@@ -10,7 +10,6 @@ const process = require('process');
 const basename = path.basename(__filename);
 const env = process.env.NODE_ENV || 'development';
 
-// Mengambil konfigurasi dari config/config.js
 const config = require('../config/config')[env];
 
 const db = {};
@@ -27,16 +26,24 @@ if (config.use_env_variable) {
         );
     }
 
-    sequelize = new Sequelize(connectionUrl, {
+    // Menghapus parameter SSL dari URL agar tidak
+    // menimpa konfigurasi SSL Sequelize di bawah.
+    const databaseUrl = new URL(connectionUrl);
+
+    databaseUrl.searchParams.delete('sslmode');
+    databaseUrl.searchParams.delete('sslcert');
+    databaseUrl.searchParams.delete('sslkey');
+    databaseUrl.searchParams.delete('sslrootcert');
+
+    sequelize = new Sequelize(databaseUrl.toString(), {
         ...config,
         dialect: 'postgres',
         dialectModule: pg,
         dialectOptions: {
             ssl: {
-                require: true,
-                rejectUnauthorized: false,
-            },
-        },
+                rejectUnauthorized: false
+            }
+        }
     });
 
 } else {
@@ -46,7 +53,8 @@ if (config.use_env_variable) {
         config.password,
         {
             ...config,
-            dialectModule: pg,
+            dialect: 'postgres',
+            dialectModule: pg
         }
     );
 }
